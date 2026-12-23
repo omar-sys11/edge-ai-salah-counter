@@ -1,47 +1,36 @@
 # Edge AI Salah Counter
 
-A camera-based prayer-cycle counter for an ESP32-P4 vision product. The application converts face-box motion into a count of rak'ahs, with seated, mixed and automatic posture modes. The C++17 counting engine is accompanied by a Python desktop reference viewer and synthetic regression tests.
+I built this project to count rak'ahs during Salah using face detection and motion tracking. The idea is to run the counter on an ESP32-P4 without needing a full-body pose estimation model.
+
+I wrote the counting logic in C++ and built a Python viewer to test it with a webcam or a network camera before integrating it into the embedded system.
 
 ## How it works
 
-The application uses a quantized SCRFD face detector and tracks changes in the detected face's position and size. The counting engine interprets movement sequences, confirms transitions across fresh detections and increments the count when a rak'ah is completed.
+I use a quantized SCRFD face detector to get the position and size of a person's face. The counter tracks changes in the face bounding box, detects sequences of movement, and keeps track of the current prayer stage. I added confirmation thresholds, hysteresis and recovery logic to reduce incorrect counts when the camera loses sight of the face or the detection moves around.
 
 ```mermaid
 flowchart LR
-    A[Webcam or ESP32 camera] --> B[SCRFD INT8 reference inference]
-    B --> C[Face association and box geometry]
-    C --> D[C++17 prayer state machine]
-    D --> E[Count and current stage]
-    C --> F[Landmark-based salam detection]
-    F --> E
+    Camera --> Detector[SCRFD face detector]
+    Detector --> Geometry[Face-box tracking]
+    Geometry --> Counter[C++ prayer state machine]
+    Counter --> Output[Rak'ah count]
+    Geometry --> Salam[Salam detection]
+    Salam --> Output
 ```
 
-The desktop viewer evaluates the counting logic through a small C ABI and Python `ctypes` bridge. The supplied ESP-DL model export targets the ESP32-P4. A complete flashable ESP-IDF firmware project is outside the supplied source snapshot.
+The main challenge was making the counter handle seated and standing prayer as well as brief detection dropouts. I also added salam detection using facial landmarks to recognize the final head turns.
 
-## Engineering highlights
+## Features
 
-- **Native counting engine:** tracks prayer stages with thresholds, fresh-frame confirmations, hysteresis and recovery behavior to reduce accidental increments.
-- **Three modes:** seated, mixed standing/seated, and automatic selection based on the observed movement sequence.
-- **Dropout handling:** pauses voting when detection is unavailable and stabilizes an associated face before resuming following a longer loss.
-- **Salam completion:** a separate Python heuristic uses face landmarks to confirm opposite-direction turns and finish the session.
-- **Live processing:** separate camera and inference workers exchange the most recent frame, allowing the viewer to remain responsive while inference runs.
-- **Quantized models:** the supplied model files have SHA-256 checksums recorded with the quantization and reference verification metadata.
+- Seated, mixed and automatically selected counting modes.
+- Native C++17 state machine with a Python validation interface.
+- Face tracking, dropout recovery and duplicate-count prevention.
+- Real-time webcam or ESP32 camera input with separate capture and inference workers.
+- SCRFD INT8 model metadata for the ESP32-P4 target.
 
-## Repository structure
+## Testing the logic
 
-| Path | Purpose |
-|---|---|
-| [`main/`](main/) | C++17 counting state machines, movement helpers and wire-format definitions |
-| [`engine/`](engine/) | Native C ABI bridge and Python wrapper |
-| [`scrfd_detector.py`](scrfd_detector.py) | SCRFD reference inference and bounding-box decoding |
-| [`box_logic.py`](box_logic.py), [`combined_prayer.py`](combined_prayer.py), [`salam.py`](salam.py) | Face association, mode selection, dropout recovery and ending detection |
-| [`viewer.py`](viewer.py), [`async_live.py`](async_live.py), [`run_esp32cam.py`](run_esp32cam.py) | Desktop viewer, live pipeline and network camera support |
-| [`tests/`](tests/) | Synthetic regression checks for counting and motion-recognition behavior |
-| [`models/`](models/) | Instructions for supplying the model artifacts |
-
-## Run the counter checks
-
-The model-free regression suite requires Python 3, NumPy and a C++17 compiler. macOS and Linux use `clang++` by default. Windows can use a MinGW-compatible `g++` compiler. Set `CXX` to override the compiler executable.
+The counting and motion tests can run without a face-detection model. Install NumPy and have a C++17 compiler available (`clang++` on macOS/Linux or MinGW `g++` on Windows). Set `CXX` if you use a different compiler.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -50,42 +39,27 @@ python tests/check_network_dropouts.py
 python tests/check_combined.py
 ```
 
-The first two checks exercise Python-side gesture and dropout handling. `check_combined.py` builds the native bridge and exercises synthetic position sequences. Additional `check_*.py` scripts cover rejected motion, deep-bow returns, threshold equality, standing recovery and duplicate-count prevention.
+The [tests](tests/) cover scenarios such as missed detections, incorrect motion, recovery after a deep bow, standing transitions and duplicate counts. The two salam checks and the network-dropout check have been verified on the current repository. The native suite requires a C++ toolchain for execution.
 
-## Run the live reference viewer
+## Live viewer
 
-Install the viewer dependencies and a compatible ESP-PPQ version supporting the supplied native graph. If ESP-PPQ is installed from a source checkout, set `ESP_PPQ_PATH` to its import root. Follow the [model setup instructions](models/README.md) and supply the authorized `main/qvga_rgb.bin` and `main/golden_outputs.bin` reference fixtures for the mandatory inference self-test.
+The [viewer](viewer.py) uses OpenCV, PyTorch and a compatible ESP-PPQ installation. The model weights and inference test fixtures need to be provided separately, as described in [models/README.md](models/README.md).
 
 ```bash
 python -m pip install -r requirements-viewer.txt
 python viewer.py --mode combined --rakaas 4
 ```
 
-With a network camera that supplies JPEG frames:
+For an ESP32 network camera, specify its JPEG endpoint:
 
 ```bash
 python run_esp32cam.py --camera-url http://CAMERA_IP/photo --mode combined --rakaas 4
 ```
 
-| Key | Action |
-|---|---|
-| `1` | Seated mode |
-| `2` | Combined mode |
-| `3` | Mixed mode |
-| `R` | Reset counter with countdown |
-| `M` | Toggle mirroring and reset |
-| `Q` | Quit |
+Press `1`, `2` or `3` to switch between seated, combined and mixed modes. `R` resets the count, `M` toggles mirroring and `Q` quits.
 
-The model and image-derived fixtures are excluded from Git pending redistribution and privacy clearance. A local copy of the original archive contains these artifacts.
+## Project status
 
-## Validation and project status
+My initial prototype achieved approximately 99% counting accuracy. This is a preliminary result, and the evaluation dataset and protocol are not included in this repository. The code here contains the counting engine and desktop validation tools for the ESP32-P4 project. The complete device firmware is not included.
 
-Initial prototype testing achieved approximately 99% counting accuracy, as reported by the developer. A labeled evaluation dataset and measurement protocol are not included, so this percentage cannot be reproduced from the repository alone. The source archive also includes recorded quantization verification metadata.
-
-During repository preparation, the two salam regression scripts and the network-dropout script passed, and all Python source modules were syntax-checked. Both original model artifact hashes matched their recorded checksums. The native C++ regression suite and end-to-end ESP32-P4 deployment remain to be verified with a suitable toolchain and device.
-
-The counter is designed for integration into a device prototype. As the algorithm relies on face-box geometry, its behavior depends on camera placement, visibility, detection quality and the supported motion patterns.
-
-## Contributing work
-
-Omar Mostafa independently developed the motion-tracking and rak'ah-counting logic, integrating an existing SCRFD face-detection model for the device prototype. The companion hardware is an independently designed ESP32-P4 camera PCB with PWM-controlled infrared illumination.
+I also designed the [ESP32-P4 camera and IR illumination PCB](https://github.com/omar-sys11/esp32-p4-ir-vision-pcb) that goes with this project.
