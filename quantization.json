@@ -1,0 +1,175 @@
+{
+  "source_sha256": "5e4447f50245bbd7966bd6c0fa52938c61474a04ec7def48753668a9d8b4ea3a",
+  "model_sha256": "9c1e7adbe973fa8a04dd3c65b4754b8aee2595b855b08d2aae0a90e38c16ce35",
+  "model_bytes": 788800,
+  "target": "esp32p4",
+  "quantization": "W8A8",
+  "input_nchw": [
+    1,
+    3,
+    320,
+    320
+  ],
+  "camera_rgb": [
+    240,
+    320,
+    3
+  ],
+  "letterbox": {
+    "top": 40,
+    "bottom": 40,
+    "left": 0,
+    "right": 0,
+    "fill": 0
+  },
+  "mean": 127.5,
+  "std": 128.0,
+  "input_exponent": -7,
+  "input_fnv": 3732656945,
+  "float_head_layout_parity": [
+    true,
+    true,
+    true
+  ],
+  "calibration_images": 64,
+  "outputs": [
+    {
+      "name": "score_s8",
+      "float_shape": [
+        1,
+        2,
+        40,
+        40
+      ],
+      "scale": 0.0078125,
+      "quant_min": -128,
+      "quant_max": 127,
+      "float_max": 0.801627516746521,
+      "int8_max": 0.796875,
+      "int8_mean_absolute_error": 0.003797438694164157
+    },
+    {
+      "name": "bbox_s8",
+      "float_shape": [
+        1,
+        8,
+        40,
+        40
+      ],
+      "scale": 0.03125,
+      "quant_min": -128,
+      "quant_max": 127,
+      "float_max": 3.536287307739258,
+      "int8_max": 3.5625,
+      "int8_mean_absolute_error": 0.2657434344291687
+    },
+    {
+      "name": "landmark_s8",
+      "float_shape": [
+        1,
+        20,
+        40,
+        40
+      ],
+      "scale": 0.03125,
+      "quant_min": -128,
+      "quant_max": 127,
+      "float_max": 2.524442672729492,
+      "int8_max": 2.53125,
+      "int8_mean_absolute_error": 0.1581823080778122
+    },
+    {
+      "name": "score_s16",
+      "float_shape": [
+        1,
+        2,
+        20,
+        20
+      ],
+      "scale": 0.0078125,
+      "quant_min": -128,
+      "quant_max": 127,
+      "float_max": 0.09685441851615906,
+      "int8_max": 0.1328125,
+      "int8_mean_absolute_error": 0.0025250858161598444
+    },
+    {
+      "name": "bbox_s16",
+      "float_shape": [
+        1,
+        8,
+        20,
+        20
+      ],
+      "scale": 0.0625,
+      "quant_min": -128,
+      "quant_max": 127,
+      "float_max": 4.144405841827393,
+      "int8_max": 5.0625,
+      "int8_mean_absolute_error": 0.16456595063209534
+    },
+    {
+      "name": "landmark_s16",
+      "float_shape": [
+        1,
+        20,
+        20,
+        20
+      ],
+      "scale": 0.03125,
+      "quant_min": -128,
+      "quant_max": 127,
+      "float_max": 1.8978074789047241,
+      "int8_max": 2.59375,
+      "int8_mean_absolute_error": 0.11519622057676315
+    },
+    {
+      "name": "score_s32",
+      "float_shape": [
+        1,
+        2,
+        10,
+        10
+      ],
+      "scale": 0.0078125,
+      "quant_min": -128,
+      "quant_max": 127,
+      "float_max": 0.036013275384902954,
+      "int8_max": 0.0625,
+      "int8_mean_absolute_error": 0.004627896472811699
+    },
+    {
+      "name": "bbox_s32",
+      "float_shape": [
+        1,
+        8,
+        10,
+        10
+      ],
+      "scale": 0.03125,
+      "quant_min": -128,
+      "quant_max": 127,
+      "float_max": 4.383965015411377,
+      "int8_max": 3.96875,
+      "int8_mean_absolute_error": 0.08498761057853699
+    },
+    {
+      "name": "landmark_s32",
+      "float_shape": [
+        1,
+        20,
+        10,
+        10
+      ],
+      "scale": 0.015625,
+      "quant_min": -128,
+      "quant_max": 127,
+      "float_max": 2.212775468826294,
+      "int8_max": 1.984375,
+      "int8_mean_absolute_error": 0.09543950110673904
+    }
+  ],
+  "shift_adjustments": [],
+  "hardware_inference_measured": false,
+  "note": "Sigmoid remains in the network. Final reshape/transpose is represented by native detector head layouts. Anchor decode and NMS are postprocessing."
+}

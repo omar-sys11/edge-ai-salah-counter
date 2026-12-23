@@ -1,0 +1,4 @@
+-r requirements.txt
+opencv-python
+torch
+# The original quantized graph requires a compatible ESP-PPQ installation.

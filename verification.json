@@ -1,0 +1,11 @@
+{
+  "benchmark_model_sha256": "986ad9a7175530b5d81cda1454bc4b423b8cafb3b29108082ebf5ce57d2de1f0",
+  "viewer_export_sha256": "9c1e7adbe973fa8a04dd3c65b4754b8aee2595b855b08d2aae0a90e38c16ce35",
+  "all_exported_tensor_values_shapes_and_exponents_match": true,
+  "graph_operations_match_after_generated_variable_renaming": true,
+  "golden_int8_values_compared": 63000,
+  "golden_mismatches": 0,
+  "fixture_faces": 1,
+  "fixture_top_score": 0.796875,
+  "native_sha256": "abb9acfb8924c08a561634a65d503792c69ace2cf194fcf172ba2db49245db83"
+}

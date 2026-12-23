@@ -1,0 +1,25 @@
+# Build products and local environment
+build/
+managed_components/
+sdkconfig.old
+.vscode/
+.idea/
+.DS_Store
+__MACOSX/
+*.pyc
+__pycache__/
+
+# Generated native bridge libraries
+*.dylib
+*.so
+*.dll
+
+# Local model weights and camera-derived fixtures; retain only after
+# redistribution rights and privacy have been confirmed.
+models/*
+!models/README.md
+main/qvga_rgb.bin
+main/golden_outputs.bin
+preview*.jpg
+.venv/
+live_performance.json
